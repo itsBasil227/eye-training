@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title>اختبارات</title>
+  <style>
+    body { background: #14171c; color: #d5dbe3; font-family: "Segoe UI", Tahoma, sans-serif; padding: 24px; }
+    .ok { color: #8fbf9a; } .fail { color: #d99a8f; }
+    li { margin: 4px 0; }
+  </style>
+</head>
+<body>
+  <h1>اختبارات</h1>
+  <p id="summary"></p>
+  <ul id="list"></ul>
+  <script src="../js/config.js"></script>
+  <script src="../js/storage.js"></script>
+  <script src="../js/stats.js"></script>
+  <script src="../js/difficulty.js"></script>
+  <script src="../js/pursuit.js"></script>
+  <script src="../js/mot.js"></script>
+  <script src="tests.js"></script>
+  <script>
+    var r = ET.testResults, fails = 0, ul = document.getElementById('list');
+    r.forEach(function (t) {
+      var li = document.createElement('li');
+      li.className = t.ok ? 'ok' : 'fail';
+      li.textContent = (t.ok ? '✓ ' : '✗ ') + t.name + (t.ok ? '' : ' — ' + t.error);
+      if (!t.ok) fails++;
+      ul.appendChild(li);
+    });
+    document.getElementById('summary').textContent = (r.length - fails) + '/' + r.length + ' نجح';
+  </script>
+</body>
+</html>

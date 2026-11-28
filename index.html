@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>تمرين العين</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- الشاشة الرئيسية -->
+  <section id="screen-home" class="screen active">
+    <div class="panel">
+      <h1>تمرين العين</h1>
+      <p class="sub">تابع الهدف المتحرك بعينك وحافظ على تركيزك.</p>
+
+      <div class="field">
+        <span class="label">النمط</span>
+        <div class="options" id="mode-options"></div>
+      </div>
+
+      <div class="field" id="field-path">
+        <span class="label">مسار الحركة</span>
+        <div class="options" id="path-options"></div>
+      </div>
+
+      <div class="field" id="field-duration">
+        <span class="label">المدة</span>
+        <div class="options" id="duration-options"></div>
+      </div>
+
+      <div class="field">
+        <span class="label">سرعة الكور</span>
+        <div class="options" id="speed-mode-options"></div>
+        <div class="speed-row hidden" id="speed-manual">
+          <input type="range" id="manual-speed">
+          <span class="speed-val" id="manual-speed-value"></span>
+        </div>
+      </div>
+
+      <p class="how" id="how"></p>
+
+      <button id="btn-start" class="primary">ابدأ</button>
+
+      <div class="links">
+        <button id="btn-help" class="link">الشرح والتجربة</button>
+        <button id="btn-history" class="link">النتائج</button>
+        <button id="btn-settings" class="link">الإعدادات</button>
+      </div>
+
+      <p class="note safety">توقف فورًا إذا حسيت بصداع أو دوخة أو تعب بعينك.</p>
+      <p class="note warn hidden" id="storage-warning">الحفظ غير متاح في هذا المتصفح، فالنتائج لن تبقى بعد إغلاق البرنامج.</p>
+    </div>
+  </section>
+
+  <!-- الشرح -->
+  <section id="screen-help" class="screen">
+    <div class="panel">
+      <h2 id="help-title"></h2>
+      <p class="help-line" id="help-line1"></p>
+      <p class="help-line" id="help-line2"></p>
+      <p class="note safety">توقف فورًا إذا حسيت بصداع أو دوخة أو تعب بعينك.</p>
+      <p class="msg hidden" id="help-msg"></p>
+      <div class="row">
+        <button id="btn-help-start" class="primary">ابدأ التمرين</button>
+        <button id="btn-practice">تجربة قصيرة</button>
+        <button data-back>رجوع</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- التمرين -->
+  <section id="screen-train" class="screen">
+    <canvas id="stage"></canvas>
+    <div class="badge hidden" id="practice-badge">تجربة — لا تُحسب</div>
+    <div class="hint">Space إيقاف مؤقت · Esc خروج</div>
+    <div id="pause-overlay" class="overlay hidden">
+      <div class="panel small">
+        <h2 id="pause-title">متوقف مؤقتًا</h2>
+        <p class="sub" id="pause-text">اضغط Space للمتابعة، أو Esc للخروج.</p>
+      </div>
+    </div>
+    <pre id="debug" class="debug hidden"></pre>
+  </section>
+
+  <!-- نتيجة الجلسة -->
+  <section id="screen-result" class="screen">
+    <div class="panel wide">
+      <h2>نتيجة الجلسة</h2>
+      <p class="sub"><span id="result-mode"></span> — النتائج تقيس أداءك داخل البرنامج فقط.</p>
+      <table class="results">
+        <thead><tr><th></th><th>هذه الجلسة</th><th>السابقة</th></tr></thead>
+        <tbody id="result-rows"></tbody>
+      </table>
+      <p class="note" id="result-prev-note"></p>
+      <p class="note warn hidden" id="result-save-warning">تعذّر حفظ النتيجة. ستبقى حتى إغلاق البرنامج فقط.</p>
+      <div class="row">
+        <button id="btn-again" class="primary">مرة أخرى</button>
+        <button data-back>الرئيسية</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- السجل -->
+  <section id="screen-history" class="screen scroll">
+    <div class="panel wide">
+      <h2>النتائج</h2>
+      <p class="sub">تقدمك داخل البرنامج عبر الجلسات.</p>
+
+      <div class="hist-block">
+        <h3>المتابعة — نسبة الإجابات الصحيحة</h3>
+        <p class="note" id="hist-pursuit-meta"></p>
+        <div id="hist-pursuit-body">
+          <div class="chart-wrap">
+            <canvas id="hist-pursuit-chart" class="chart"></canvas>
+            <div class="tip hidden" id="hist-pursuit-tip"></div>
+          </div>
+          <table class="results small">
+            <thead><tr><th>التاريخ</th><th>المدة</th><th>الصحيحة</th><th>المستوى</th></tr></thead>
+            <tbody id="hist-pursuit-rows"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="hist-block">
+        <h3>تتبع عدة أهداف — نسبة الجولات الكاملة</h3>
+        <p class="note" id="hist-mot-meta"></p>
+        <div id="hist-mot-body">
+          <div class="chart-wrap">
+            <canvas id="hist-mot-chart" class="chart"></canvas>
+            <div class="tip hidden" id="hist-mot-tip"></div>
+          </div>
+          <table class="results small">
+            <thead><tr><th>التاريخ</th><th>الكاملة</th><th>المستوى</th></tr></thead>
+            <tbody id="hist-mot-rows"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <p class="note warn hidden" id="history-storage-warning">الحفظ غير متاح في هذا المتصفح.</p>
+      <div class="row">
+        <button data-back class="primary">الرئيسية</button>
+        <button id="btn-clear" class="danger">مسح النتائج</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- الإعدادات -->
+  <section id="screen-settings" class="screen">
+    <div class="panel">
+      <h2>الإعدادات</h2>
+      <p class="sub">تُحفظ تلقائيًا وتُطبق من الجلسة التالية.</p>
+      <div class="field">
+        <span class="label">حجم الهدف</span>
+        <div class="options" id="size-options"></div>
+      </div>
+      <div class="field">
+        <span class="label">أقصى سرعة: <span id="max-speed-value"></span></span>
+        <input type="range" id="max-speed">
+        <p class="note">الصعوبة ما ترفع السرعة فوق هذا الحد في النمطين.</p>
+      </div>
+      <div class="row">
+        <button data-back class="primary">تم</button>
+      </div>
+    </div>
+  </section>
+
+  <script src="js/config.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/stats.js"></script>
+  <script src="js/difficulty.js"></script>
+  <script src="js/pursuit.js"></script>
+  <script src="js/mot.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
