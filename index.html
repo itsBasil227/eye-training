@@ -40,16 +40,17 @@
 
       <p class="how" id="how"></p>
 
+      <p class="msg hidden" id="home-msg"></p>
+
       <button id="btn-start" class="primary">ابدأ</button>
 
       <div class="links">
         <button id="btn-help" class="link">الشرح والتجربة</button>
-        <button id="btn-history" class="link">النتائج</button>
         <button id="btn-settings" class="link">الإعدادات</button>
       </div>
 
       <p class="note safety">توقف فورًا إذا حسيت بصداع أو دوخة أو تعب بعينك.</p>
-      <p class="note warn hidden" id="storage-warning">الحفظ غير متاح في هذا المتصفح، فالنتائج لن تبقى بعد إغلاق البرنامج.</p>
+      <p class="note warn hidden" id="storage-warning">الحفظ غير متاح في هذا المتصفح، فالإعدادات والمستوى لن تبقى بعد إغلاق البرنامج.</p>
     </div>
   </section>
 
@@ -81,68 +82,6 @@
       </div>
     </div>
     <pre id="debug" class="debug hidden"></pre>
-  </section>
-
-  <!-- نتيجة الجلسة -->
-  <section id="screen-result" class="screen">
-    <div class="panel wide">
-      <h2>نتيجة الجلسة</h2>
-      <p class="sub"><span id="result-mode"></span> — النتائج تقيس أداءك داخل البرنامج فقط.</p>
-      <table class="results">
-        <thead><tr><th></th><th>هذه الجلسة</th><th>السابقة</th></tr></thead>
-        <tbody id="result-rows"></tbody>
-      </table>
-      <p class="note" id="result-prev-note"></p>
-      <p class="note warn hidden" id="result-save-warning">تعذّر حفظ النتيجة. ستبقى حتى إغلاق البرنامج فقط.</p>
-      <div class="row">
-        <button id="btn-again" class="primary">مرة أخرى</button>
-        <button data-back>الرئيسية</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- السجل -->
-  <section id="screen-history" class="screen scroll">
-    <div class="panel wide">
-      <h2>النتائج</h2>
-      <p class="sub">تقدمك داخل البرنامج عبر الجلسات.</p>
-
-      <div class="hist-block">
-        <h3>المتابعة — نسبة الإجابات الصحيحة</h3>
-        <p class="note" id="hist-pursuit-meta"></p>
-        <div id="hist-pursuit-body">
-          <div class="chart-wrap">
-            <canvas id="hist-pursuit-chart" class="chart"></canvas>
-            <div class="tip hidden" id="hist-pursuit-tip"></div>
-          </div>
-          <table class="results small">
-            <thead><tr><th>التاريخ</th><th>المدة</th><th>الصحيحة</th><th>المستوى</th></tr></thead>
-            <tbody id="hist-pursuit-rows"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="hist-block">
-        <h3>تتبع عدة أهداف — نسبة الجولات الكاملة</h3>
-        <p class="note" id="hist-mot-meta"></p>
-        <div id="hist-mot-body">
-          <div class="chart-wrap">
-            <canvas id="hist-mot-chart" class="chart"></canvas>
-            <div class="tip hidden" id="hist-mot-tip"></div>
-          </div>
-          <table class="results small">
-            <thead><tr><th>التاريخ</th><th>الكاملة</th><th>المستوى</th></tr></thead>
-            <tbody id="hist-mot-rows"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <p class="note warn hidden" id="history-storage-warning">الحفظ غير متاح في هذا المتصفح.</p>
-      <div class="row">
-        <button data-back class="primary">الرئيسية</button>
-        <button id="btn-clear" class="danger">مسح النتائج</button>
-      </div>
-    </div>
   </section>
 
   <!-- الإعدادات -->
