@@ -29,7 +29,7 @@
         <div class="options" id="duration-options"></div>
       </div>
 
-      <div class="field">
+      <div class="field" id="field-speed">
         <span class="label">سرعة الكور</span>
         <div class="options" id="speed-mode-options"></div>
         <div class="speed-row hidden" id="speed-manual">
@@ -74,7 +74,13 @@
   <section id="screen-train" class="screen">
     <canvas id="stage"></canvas>
     <div class="badge hidden" id="practice-badge">تجربة — لا تُحسب</div>
-    <div class="hint">Space إيقاف مؤقت · Esc خروج</div>
+    <div class="hint" id="train-hint">Space إيقاف مؤقت · Esc خروج</div>
+    <div class="relief-ui hidden" id="relief-ui">
+      <div class="relief-step" id="relief-step"></div>
+      <div class="relief-title" id="relief-title"></div>
+      <div class="relief-text" id="relief-text"></div>
+      <div class="relief-timer" id="relief-timer"></div>
+    </div>
     <div id="pause-overlay" class="overlay hidden">
       <div class="panel small">
         <h2 id="pause-title">متوقف مؤقتًا</h2>
@@ -110,6 +116,7 @@
   <script src="js/difficulty.js"></script>
   <script src="js/pursuit.js"></script>
   <script src="js/mot.js"></script>
+  <script src="js/relief.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

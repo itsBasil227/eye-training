@@ -60,12 +60,16 @@
     });
   }
 
-  var MODE_NAMES = { pursuit: 'المتابعة', mot: 'تتبع عدة أهداف' };
+  var MODE_NAMES = { pursuit: 'المتابعة', mot: 'تتبع عدة أهداف', relief: 'إراحة العين' };
 
   var HELP = {
     pursuit: [
       'دائرة تتحرك على الشاشة، وبداخلها حلقة صغيرة. ثبّت نظرك عليها وتابعها بعينك.',
       'لما تنفتح الحلقة للحظة، اضغط السهم باتجاه الفتحة (⁦↑ ↓ ← →⁩).'
+    ],
+    relief: [
+      'تمارين هادئة لإراحة العين بين الجلسات: رمش، نظر بعيد، حركة بطيئة، وتغميض. حوالي ' + Math.round(new ET.relief.ReliefSession(cfg.relief.steps, cfg.relief.introTime).totalTime() / 60) + ' دقائق.',
+      'اتبع التعليمات على الشاشة. Enter ينقلك للتمرين التالي.'
     ],
     mot: [
       'تتميز بعض الدوائر لثانيتين، ثم تتشابه كلها وتتحرك ' + mc.moveTime + ' ثوانٍ. تابع المميزة بعينك.',
@@ -76,7 +80,8 @@
   function buildHome() {
     buildOptions('mode-options', [
       { value: 'pursuit', label: MODE_NAMES.pursuit },
-      { value: 'mot', label: MODE_NAMES.mot }
+      { value: 'mot', label: MODE_NAMES.mot },
+      { value: 'relief', label: MODE_NAMES.relief }
     ], function (v) { return v === state.mode; }, function (v) {
       state.mode = v;
       updateModeFields();
@@ -121,6 +126,7 @@
     var p = state.mode === 'pursuit';
     $('field-path').classList.toggle('hidden', !p);
     $('field-duration').classList.toggle('hidden', !p);
+    $('field-speed').classList.toggle('hidden', state.mode === 'relief');
     $('how').textContent = HELP[state.mode][0];
   }
 
@@ -189,7 +195,7 @@
     ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
     if (!run) return;
     if (run.kind === 'mot') run.session.setArea(view.w, view.h);
-    else run.session.mover.setArea(view.w, view.h, run.radius + pc.edgePadding);
+    else if (run.kind === 'pursuit') run.session.mover.setArea(view.w, view.h, run.radius + pc.edgePadding);
   }
 
   function startTraining(practice) {
@@ -239,8 +245,108 @@
     $('practice-badge').classList.toggle('hidden', !practice);
     resizeCanvas();
     setPaused(false);
+    setTrainUi(kind);
     loop.start(frame);
     $('debug').classList.toggle('hidden', !DEBUG);
+  }
+
+  // ---------- إراحة العين ----------
+  function startRelief() {
+    showScreen('train');
+    canvas.classList.remove('picking');
+    run = {
+      kind: 'relief',
+      session: new ET.relief.ReliefSession(cfg.relief.steps, cfg.relief.introTime),
+      countdown: 0,
+      pausedAt: 0,
+      dbg: { fpsFrames: 0, fpsTime: 0, fps: 0 }
+    };
+    $('practice-badge').classList.add('hidden');
+    setTrainUi('relief');
+    resizeCanvas();
+    setPaused(false);
+    loop.start(frame);
+    $('debug').classList.add('hidden');
+  }
+
+  function setTrainUi(kind) {
+    var relief = kind === 'relief';
+    $('relief-ui').classList.toggle('hidden', !relief);
+    $('train-hint').textContent = relief
+      ? 'Space إيقاف مؤقت · Enter التالي · Esc خروج'
+      : 'Space إيقاف مؤقت · Esc خروج';
+  }
+
+  // صوت هادئ قصير (للتمارين اللي تكون فيها العين بعيدة عن الشاشة)
+  var audioCtx = null;
+  function playTone() {
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      var o = audioCtx.createOscillator(), g = audioCtx.createGain(), t = audioCtx.currentTime;
+      o.type = 'sine';
+      o.frequency.value = 528;
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(cfg.relief.toneVolume, t + 0.08);
+      g.gain.linearRampToValueAtTime(0, t + 0.9);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(t); o.stop(t + 1);
+    } catch (e) { /* بدون صوت إذا لم يكن متاحًا */ }
+  }
+
+  function reliefFrame(dt) {
+    var s = run.session;
+    var ended = s.update(dt);
+    if (ended && ended.tone) playTone();
+    if (s.done) {
+      stopTraining();
+      breakTimer.rest(cfg.safety.restReset); // التمارين تُحسب استراحة
+      showHome('انتهت تمارين الإراحة.');
+      return;
+    }
+    drawRelief(s);
+  }
+
+  function drawRelief(s) {
+    var st = s.step(), c = cfg.colors;
+    var running = s.phase === 'run';
+    var t = running ? s.t : 0;
+    var top = 190, bottom = view.h - 50;
+    var cx = view.w / 2, cy = (top + bottom) / 2;
+    var ax = Math.max(0, view.w / 2 - 60), ay = Math.max(0, (bottom - top) / 2 - 30);
+
+    $('relief-step').textContent = 'تمرين ' + (s.index + 1) + ' من ' + s.steps.length;
+    $('relief-title').textContent = st.title;
+    $('relief-text').textContent = st.text;
+    $('relief-timer').textContent = running
+      ? Math.ceil(s.remaining()) + ' ثانية'
+      : 'يبدأ بعد ' + Math.max(1, Math.ceil(s.introTime - s.t));
+
+    ctx.fillStyle = st.kind === 'closed' ? '#0f1115' : c.background;
+    ctx.fillRect(0, 0, view.w, view.h);
+
+    if (st.kind === 'blink') {
+      var open = running ? ET.relief.blinkOpen(t, st.period) : 1;
+      var r = Math.min(60, ay);
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, r * 1.6, Math.max(2, r * open), 0, 0, Math.PI * 2);
+      ctx.fillStyle = c.target;
+      ctx.fill();
+    } else if (st.kind === 'track') {
+      var p = ET.relief.trackPoint(st.path, t, st.period);
+      var a = st.path === 'circle' ? Math.min(ax, ay) : null;
+      ctx.beginPath();
+      ctx.arc(cx + p.x * (a || ax), cy + p.y * (a || ay), 14, 0, Math.PI * 2);
+      ctx.fillStyle = c.target;
+      ctx.fill();
+    } else if (st.kind === 'nearfar' && running) {
+      var near = ET.relief.nearFar(t, st.period) === 'near';
+      ctx.fillStyle = '#c3cad3';
+      ctx.font = '600 ' + (near ? 56 : 30) + 'px "Segoe UI", Tahoma, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.direction = 'rtl';
+      ctx.fillText(near ? 'قريب' : 'بعيد', cx, cy);
+    }
   }
 
   function stopTraining() {
@@ -285,7 +391,7 @@
     var brk = reason === 'break';
     $('pause-title').textContent = brk ? 'وقت استراحة' : 'متوقف مؤقتًا';
     $('pause-text').textContent = brk
-      ? 'صار لك ' + Math.round(cfg.safety.breakAfter / 60) + ' دقائق تتمرن. أرح عينك: انظر لشيء بعيد ورمّش. اضغط Space لما تكون جاهز، أو Esc للخروج.'
+      ? 'صار لك ' + Math.round(cfg.safety.breakAfter / 60) + ' دقائق تتمرن. أرح عينك: انظر لشيء بعيد ورمّش، أو جرّب "إراحة العين" من الرئيسية. اضغط Space لما تكون جاهز، أو Esc للخروج.'
       : 'اضغط Space للمتابعة، أو Esc للخروج.';
   }
 
@@ -295,6 +401,7 @@
         (window.devicePixelRatio || 1) !== view.dpr) {
       resizeCanvas();
     }
+    if (run.kind === 'relief') { reliefFrame(dt); return; }
     var s = run.session;
     if (run.countdown > 0) {
       run.countdown -= dt;
@@ -443,12 +550,16 @@
   var KEY_DIR = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
 
   function onStart() {
+    if (state.mode === 'relief') { startRelief(); return; }
     if (!store.seenHelp(state.mode)) showHelp();
     else startTraining(false);
   }
 
   $('btn-start').addEventListener('click', onStart);
-  $('btn-help').addEventListener('click', function () { showHelp(); });
+  $('btn-help').addEventListener('click', function () {
+    if (state.mode === 'relief') { state.mode = 'pursuit'; buildHome(); }
+    showHelp();
+  });
   $('btn-settings').addEventListener('click', showSettings);
   $('btn-practice').addEventListener('click', function () { startTraining(true); });
   $('btn-help-start').addEventListener('click', function () { store.markHelpSeen(state.mode); startTraining(false); });
@@ -465,6 +576,10 @@
     if (e.code === 'Escape') {
       e.preventDefault();
       exitTraining();
+      return;
+    }
+    if (run.kind === 'relief') {
+      if (e.key === 'Enter' && !e.repeat && !loop.paused) { e.preventDefault(); run.session.skip(); }
       return;
     }
     var dir = KEY_DIR[e.key];

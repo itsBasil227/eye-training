@@ -4,7 +4,7 @@ var path = require('path');
 var vm = require('vm');
 
 var root = path.join(__dirname, '..');
-var files = ['js/config.js', 'js/storage.js', 'js/stats.js', 'js/difficulty.js', 'js/mot.js', 'js/pursuit.js', 'tests/tests.js'];
+var files = ['js/config.js', 'js/storage.js', 'js/stats.js', 'js/difficulty.js', 'js/mot.js', 'js/relief.js', 'js/pursuit.js', 'tests/tests.js'];
 
 var sandbox = { Math: Math, console: console };
 sandbox.window = sandbox;

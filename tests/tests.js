@@ -625,5 +625,58 @@
     assert(capped.field.speed === 300);
   });
 
+  // ---- إراحة العين ----
+  var RC = ET.config.relief;
+
+  test('الإراحة: تمر على كل التمارين بالترتيب وبوقتها', function () {
+    var s = new ET.relief.ReliefSession(RC.steps, RC.introTime), t = 0, starts = [], last = -1;
+    while (!s.done) {
+      if (s.phase === 'run' && s.index !== last) { starts.push(t); last = s.index; }
+      s.update(1 / 100); t += 1 / 100;
+    }
+    assert(starts.length === RC.steps.length, 'عدد ' + starts.length);
+    near(t, s.totalTime(), 0.05, 'الوقت الكلي');
+    var expect = RC.introTime;
+    for (var i = 0; i < starts.length; i++) {
+      near(starts[i], expect, 0.02, 'بداية ' + i);
+      expect += RC.steps[i].duration + RC.introTime;
+    }
+  });
+
+  test('الإراحة: الصوت فقط عند نهاية التمارين اللي فيها tone', function () {
+    var s = new ET.relief.ReliefSession(RC.steps, RC.introTime), tones = [];
+    while (!s.done) { var e = s.update(1 / 60); if (e && e.tone) tones.push(e.kind); }
+    var expected = RC.steps.filter(function (x) { return x.tone; }).map(function (x) { return x.kind; });
+    assert(JSON.stringify(tones) === JSON.stringify(expected), JSON.stringify(tones));
+  });
+
+  test('الإراحة: Enter يتخطى التعليمات ثم التمرين، والإيقاف لا يقدّم الوقت', function () {
+    var s = new ET.relief.ReliefSession(RC.steps, RC.introTime);
+    s.skip(); assert(s.phase === 'run' && s.index === 0);
+    s.update(1); for (var i = 0; i < 1000; i++) s.update(0);
+    near(s.t, 1, 1e-9);
+    s.skip(); assert(s.phase === 'intro' && s.index === 1);
+    for (i = 0; i < 2 * RC.steps.length; i++) s.skip();
+    assert(s.done && s.step() === null);
+  });
+
+  test('الإراحة: حركة النقطة ناعمة وداخل [-1, 1] وتبدأ من المنتصف', function () {
+    ['horizontal', 'vertical', 'circle'].forEach(function (p) {
+      var prev = ET.relief.trackPoint(p, 0, 8);
+      near(prev.x, 0, 1e-9); near(prev.y, 0, 1e-9);
+      for (var t = 0.01; t < 40; t += 0.01) {
+        var q = ET.relief.trackPoint(p, t, 8);
+        assert(Math.abs(q.x) <= 1 + 1e-9 && Math.abs(q.y) <= 1 + 1e-9, p + ' خارج');
+        assert(Math.hypot(q.x - prev.x, q.y - prev.y) < 0.02, p + ' قفزة عند ' + t.toFixed(2));
+        prev = q;
+      }
+    });
+  });
+
+  test('الإراحة: الرمش ناعم بين مفتوح ومغلق، وقريب/بعيد يتبدل كل 5 ثوانٍ', function () {
+    near(ET.relief.blinkOpen(0, 3), 1, 1e-9); near(ET.relief.blinkOpen(1.5, 3), 0, 1e-9);
+    assert(ET.relief.nearFar(0, 5) === 'near' && ET.relief.nearFar(5.01, 5) === 'far' && ET.relief.nearFar(10.01, 5) === 'near');
+  });
+
   ET.testResults = results;
 })();
