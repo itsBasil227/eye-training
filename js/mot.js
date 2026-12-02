@@ -12,6 +12,8 @@
     this.r = o.ballRadius;
     this.gap = o.minGap;
     this.pad = o.edgePadding;
+    this.topInset = o.topInset || 0;       // منطقة محجوزة للنص أعلى الشاشة
+    this.bottomInset = o.bottomInset || 0; // منطقة محجوزة للتلميحات أسفل الشاشة
     this.rng = o.rng || Math.random;
     this.speed = 0;
     this.w = 0; this.h = 0;
@@ -28,7 +30,8 @@
 
   MotField.prototype._bounds = function () {
     var m = this.r + this.pad;
-    return { x0: m, y0: m, x1: Math.max(m, this.w - m), y1: Math.max(m, this.h - m) };
+    var y0 = m + this.topInset;
+    return { x0: m, y0: y0, x1: Math.max(m, this.w - m), y1: Math.max(y0, this.h - m - this.bottomInset) };
   };
 
   // توزيع عشوائي بدون تداخل
@@ -180,7 +183,7 @@
     this.difficulty = o.difficulty;
     this.field = new MotField({
       balls: o.balls, ballRadius: o.ballRadius, minGap: o.minGap,
-      edgePadding: o.edgePadding, rng: this.rng
+      edgePadding: o.edgePadding, topInset: o.topInset, bottomInset: o.bottomInset, rng: this.rng
     });
     this.rounds = [];
     this.phase = 'idle';
@@ -243,6 +246,25 @@
         else this._startRound();
       }
     }
+  };
+
+  // أرقام الاختيار بالكيبورد: الرقم 1 لأقصى دائرة يسارًا ثم بالترتيب يمينًا (مثل صف الأرقام)
+  MotSession.prototype.selectLabels = function () {
+    if (this.phase !== 'select' && this.phase !== 'feedback') return null;
+    if (!this.current.labels) {
+      var B = this.field.balls, idx = [];
+      for (var i = 0; i < B.length; i++) idx.push(i);
+      idx.sort(function (a, b) { return (B[a].x - B[b].x) || (B[a].y - B[b].y); });
+      this.current.labels = idx; // labels[n-1] = رقم الدائرة
+    }
+    return this.current.labels;
+  };
+
+  // اختيار بالرقم (1..عدد الدوائر)
+  MotSession.prototype.selectNumber = function (n) {
+    var L = this.selectLabels();
+    if (!L || this.phase !== 'select' || n < 1 || n > L.length) return false;
+    return this.select(L[n - 1]);
   };
 
   // اختيار/إلغاء اختيار دائرة. ينتهي الاختيار عند اختيار عدد الأهداف.

@@ -29,16 +29,28 @@
         <div class="options" id="duration-options"></div>
       </div>
 
+      <p class="info hidden" id="mot-info"></p>
+
       <div class="field" id="field-speed">
         <span class="label">سرعة الكور</span>
         <div class="options" id="speed-mode-options"></div>
-        <div class="speed-row hidden" id="speed-manual">
-          <input type="range" id="manual-speed">
-          <span class="speed-val" id="manual-speed-value"></span>
+        <div class="hidden" id="speed-manual">
+          <div class="range-row">
+            <span class="range-end" id="manual-speed-min"></span>
+            <input type="range" id="manual-speed">
+            <span class="range-end" id="manual-speed-max"></span>
+          </div>
+          <div class="range-value">السرعة: <span id="manual-speed-value"></span></div>
         </div>
       </div>
 
       <p class="how" id="how"></p>
+
+      <div class="relief-info hidden" id="relief-info">
+        <p class="relief-summary" id="relief-summary"></p>
+        <ol class="relief-list" id="relief-list"></ol>
+        <p class="how">اتبع التعليمات على الشاشة. لا تحتاج تضغط شي، و<kbd>Enter</kbd> ينقلك للتمرين التالي.</p>
+      </div>
 
       <p class="msg hidden" id="home-msg"></p>
 
@@ -61,6 +73,7 @@
       <p class="help-line" id="help-line1"></p>
       <p class="help-line" id="help-line2"></p>
       <p class="note safety">توقف فورًا إذا حسيت بصداع أو دوخة أو تعب بعينك.</p>
+      <label class="check"><input type="checkbox" id="help-dont-show" checked> لا تعرض الشرح مرة أخرى لهذا النمط</label>
       <p class="msg hidden" id="help-msg"></p>
       <div class="row">
         <button id="btn-help-start" class="primary">ابدأ التمرين</button>
@@ -73,13 +86,33 @@
   <!-- التمرين -->
   <section id="screen-train" class="screen">
     <canvas id="stage"></canvas>
+    <div class="hud hidden" id="hud">
+      <span class="hud-item ok">صح <b id="hud-correct">0</b></span>
+      <span class="hud-item bad">خطأ <b id="hud-wrong">0</b></span>
+      <span class="hud-item miss">فائت <b id="hud-missed">0</b></span>
+      <span class="hud-item time" dir="ltr" id="hud-time">0:00</span>
+    </div>
     <div class="badge hidden" id="practice-badge">تجربة — لا تُحسب</div>
-    <div class="hint" id="train-hint">Space إيقاف مؤقت · Esc خروج</div>
+    <div class="hint" id="train-hint"></div>
     <div class="relief-ui hidden" id="relief-ui">
       <div class="relief-step" id="relief-step"></div>
       <div class="relief-title" id="relief-title"></div>
       <div class="relief-text" id="relief-text"></div>
       <div class="relief-timer" id="relief-timer"></div>
+    </div>
+    <!-- أزرار للأجهزة اللمسية فقط -->
+    <div class="touch-controls" id="touch-controls">
+      <div class="touch-top">
+        <button data-act="pause">إيقاف</button>
+        <button data-act="exit">خروج</button>
+      </div>
+      <div class="touch-arrows" dir="ltr">
+        <button data-act="dir" data-dir="up" class="ta-up">↑</button>
+        <button data-act="dir" data-dir="left" class="ta-left">←</button>
+        <button data-act="dir" data-dir="down" class="ta-down">↓</button>
+        <button data-act="dir" data-dir="right" class="ta-right">→</button>
+      </div>
+      <button data-act="next" class="touch-next">التالي</button>
     </div>
     <div id="pause-overlay" class="overlay hidden">
       <div class="panel small">
@@ -88,6 +121,24 @@
       </div>
     </div>
     <pre id="debug" class="debug hidden"></pre>
+  </section>
+
+  <!-- نتيجة الجلسة -->
+  <section id="screen-result" class="screen">
+    <div class="panel">
+      <h2>نتيجة الجلسة</h2>
+      <p class="sub" id="result-mode"></p>
+      <div class="headline">
+        <div class="headline-num" id="result-headline"></div>
+        <div class="headline-label" id="result-headline-label"></div>
+      </div>
+      <table class="results"><tbody id="result-rows"></tbody></table>
+      <p class="note">النتائج تقيس أداءك داخل البرنامج فقط.</p>
+      <div class="row">
+        <button id="btn-again" class="primary">مرة أخرى</button>
+        <button data-back>الرئيسية</button>
+      </div>
+    </div>
   </section>
 
   <!-- الإعدادات -->
@@ -100,8 +151,17 @@
         <div class="options" id="size-options"></div>
       </div>
       <div class="field">
-        <span class="label">أقصى سرعة: <span id="max-speed-value"></span></span>
-        <input type="range" id="max-speed">
+        <span class="label">صوت ردة الفعل عند الإجابة</span>
+        <div class="options" id="sound-options"></div>
+      </div>
+      <div class="field">
+        <span class="label">أقصى سرعة</span>
+        <div class="range-row">
+          <span class="range-end" id="max-speed-min"></span>
+          <input type="range" id="max-speed">
+          <span class="range-end" id="max-speed-max"></span>
+        </div>
+        <div class="range-value">الحد الحالي: <span id="max-speed-value"></span></div>
         <p class="note">الصعوبة ما ترفع السرعة فوق هذا الحد في النمطين.</p>
       </div>
       <div class="row">

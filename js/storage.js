@@ -8,7 +8,7 @@
     return {
       sessions: [],                 // [{mode, date, ...summary}]
       levels: {},                   // آخر مستوى لكل نمط
-      settings: { size: 'medium', maxSpeed: null, speedMode: 'auto', manualSpeed: 200 },
+      settings: { size: 'medium', maxSpeed: null, speedMode: 'auto', manualSpeed: 200, sound: true },
       seenHelp: {}                  // هل عُرض الشرح لكل نمط
     };
   }
@@ -96,6 +96,7 @@
 
       seenHelp: function (mode) { return !!data.seenHelp[mode]; },
       markHelpSeen: function (mode) { data.seenHelp[mode] = true; return persist(); },
+      setHelpSeen: function (mode, seen) { data.seenHelp[mode] = !!seen; return persist(); },
 
       // مسح النتائج والمستويات (الإعدادات تبقى)
       clearResults: function () {

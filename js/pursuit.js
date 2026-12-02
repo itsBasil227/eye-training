@@ -77,6 +77,11 @@
     var hw = Math.max(0, this.width / 2 - this.margin);
     var hh = Math.max(0, this.height / 2 - this.margin);
     var a = amplitudes(this.path, hw, hh);
+    if (this.path === 'horizontal') {
+      // هامش آمن: لا تقترب الكرة من الحواف في المسار الأفقي
+      var span = (ET.config && ET.config.pursuit && ET.config.pursuit.horizontalSpan) || 1;
+      a.ax = Math.min(a.ax, (this.width * span) / 2);
+    }
     this.cx = this.width / 2;
     this.cy = this.height / 2;
     this.ax = a.ax;

@@ -678,5 +678,56 @@
     assert(ET.relief.nearFar(0, 5) === 'near' && ET.relief.nearFar(5.01, 5) === 'far' && ET.relief.nearFar(10.01, 5) === 'near');
   });
 
+  // ---- إصلاحات تجربة المستخدم ----
+  test('عدة أهداف: الاختيار بالأرقام، 1 لأقصى دائرة يسارًا، والأرقام ثابتة خلال الجولة', function () {
+    var s = newMot(21);
+    assert(s.selectLabels() === null && s.selectNumber(1) === false, 'لا أرقام قبل التوقف');
+    while (s.phase !== 'select') s.update(1 / 60);
+    var L = s.selectLabels(), B = s.field.balls;
+    assert(L.length === 8);
+    for (var i = 1; i < L.length; i++) assert(B[L[i - 1]].x <= B[L[i]].x, 'ترتيب من اليسار');
+    assert(s.selectLabels() === L, 'نفس الأرقام');
+    var tg = s.current.targets;
+    s.selectNumber(L.indexOf(tg[0]) + 1); s.selectNumber(L.indexOf(tg[0]) + 1);
+    assert(s.current.selected.length === 0, 'الضغط مرتين يلغي');
+    assert(s.selectNumber(0) === false && s.selectNumber(9) === false);
+    tg.forEach(function (t) { s.selectNumber(L.indexOf(t) + 1); });
+    assert(s.phase === 'feedback' && s.rounds[0].perfect);
+  });
+
+  test('عدة أهداف: الدوائر ما تدخل منطقة النص أعلى الشاشة ولا التلميحات أسفلها', function () {
+    var s = new ET.mot.MotSession({
+      balls: 8, ballRadius: 22, minGap: 6, edgePadding: 12, topInset: 72, bottomInset: 40,
+      highlightTime: 2, moveTime: 8, feedbackTime: 1.5, rounds: 10, maxSpeed: 700, rng: seeded(3),
+      difficulty: new D.MotDifficulty(ET.config.difficulty.mot, 5)
+    });
+    s.setArea(900, 600);
+    playSession(s, function (ss) { ss.current.targets.forEach(function (i) { ss.select(i); }); }, 60, function (ss) {
+      ss.field.balls.forEach(function (b) {
+        assert(b.y - 22 >= 72 - 1e-6, 'دخلت منطقة النص: ' + b.y.toFixed(1));
+        assert(b.y + 22 <= 600 - 40 + 1e-6, 'دخلت منطقة التلميحات: ' + b.y.toFixed(1));
+      });
+    });
+  });
+
+  test('المسار الأفقي: هامش آمن، الكرة في وسط الشاشة فقط', function () {
+    var span = ET.config.pursuit.horizontalSpan;
+    [[1920, 1080], [2560, 1440], [800, 600]].forEach(function (sz) {
+      var m = new M('horizontal', 300);
+      m.setArea(sz[0], sz[1], 44);
+      var minX = Infinity, maxX = -Infinity;
+      for (var i = 0; i < 2000; i++) { m.step(1 / 60); var p = m.position(); minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x); }
+      assert(minX >= sz[0] * (1 - span) / 2 - 1 && maxX <= sz[0] * (1 + span) / 2 + 1, sz + ': ' + minX.toFixed(0) + '..' + maxX.toFixed(0));
+    });
+  });
+
+  test('الشرح: "لا تعرض مرة أخرى" يُحفظ ويمكن إلغاؤه', function () {
+    var b = memBackend(), s = ET.storage.createStore(b);
+    s.setHelpSeen('mot', true);
+    assert(ET.storage.createStore(b).seenHelp('mot'));
+    s.setHelpSeen('mot', false);
+    assert(!ET.storage.createStore(b).seenHelp('mot'));
+  });
+
   ET.testResults = results;
 })();
