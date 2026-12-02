@@ -8,7 +8,7 @@
     return {
       sessions: [],                 // [{mode, date, ...summary}]
       levels: {},                   // آخر مستوى لكل نمط
-      settings: { size: 'medium', maxSpeed: null, speedMode: 'auto', manualSpeed: 200, sound: true },
+      settings: { size: 'medium', maxSpeed: null, speedMode: 'auto', manualSpeed: 200, sound: true, reminder: false },
       seenHelp: {}                  // هل عُرض الشرح لكل نمط
     };
   }

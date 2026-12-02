@@ -54,9 +54,16 @@
 
       <p class="msg hidden" id="home-msg"></p>
 
+      <div class="reminder hidden" id="reminder-banner">
+        <div class="reminder-title">قاعدة 20-20-20</div>
+        <div class="reminder-text">انظر لشيء بعيد (6 أمتار أو أكثر) لمدة <span id="reminder-count">20</span> ثانية، ورمّش ببطء.</div>
+        <button id="reminder-done">تم</button>
+      </div>
+
       <button id="btn-start" class="primary">ابدأ</button>
 
       <div class="links">
+        <button id="btn-guide" class="link">المساعدة والنصائح</button>
         <button id="btn-help" class="link">الشرح والتجربة</button>
         <button id="btn-settings" class="link">الإعدادات</button>
       </div>
@@ -123,6 +130,62 @@
     <pre id="debug" class="debug hidden"></pre>
   </section>
 
+  <!-- المساعدة والنصائح -->
+  <section id="screen-guide" class="screen">
+    <div class="panel wide guide">
+      <h2>المساعدة والنصائح</h2>
+
+      <h3>طريقة كل نمط</h3>
+      <dl class="guide-list">
+        <dt>المتابعة</dt>
+        <dd>تابع الكرة بعينك. لما تنفتح الحلقة الصغيرة داخلها للحظة، اضغط السهم باتجاه الفتحة <span class="keys"><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd></span>. تطلع حلقة خضراء للصح، وحمراء للخطأ، وصفراء إذا فاتك الرمز.</dd>
+        <dt>تتبع عدة أهداف</dt>
+        <dd>بعض الدوائر تنوّر (لون ذهبي) لثانيتين، ثم تتشابه كلها وتتحرك. تابع اللي نوّرت بعينك فقط. لما تتوقف يطلع رقم على كل دائرة: اضغط أرقام الدوائر اللي كانت منوّرة من الكيبورد (<kbd>1</kbd> إلى <kbd>8</kbd>). على الجوال المس الدائرة نفسها. الضغط مرة ثانية يلغي الاختيار.</dd>
+        <dt>إراحة العين</dt>
+        <dd>7 تمارين هادئة بالترتيب. اتبع التعليمات على الشاشة، و<kbd>Enter</kbd> ينقلك للتالي. في التمارين اللي تبعد فيها نظرك عن الشاشة يطلع صوت هادئ لما يخلص الوقت.</dd>
+      </dl>
+
+      <h3>المفاتيح</h3>
+      <ul class="guide-ul">
+        <li><kbd>Space</kbd> إيقاف مؤقت ومتابعة · <kbd>Esc</kbd> خروج للرئيسية.</li>
+        <li>البرنامج يتوقف تلقائيًا لو طلعت من النافذة، ووقت التوقف ما ينحسب.</li>
+        <li>على الجوال تطلع أزرار على الشاشة بدل الكيبورد.</li>
+      </ul>
+
+      <h3>أسئلة شائعة</h3>
+      <dl class="guide-list">
+        <dt>الحلقة صغيرة وما أشوف الفتحة؟</dt>
+        <dd>من الإعدادات اختر حجم الهدف "كبير"، أو خفف السرعة من "سرعة الكور ← يدوي".</dd>
+        <dt>الصوت مزعج؟</dt>
+        <dd>من الإعدادات أطفئ "صوت ردة الفعل".</dd>
+        <dt>ليش المستوى نزل؟</dt>
+        <dd>أي إجابة خاطئة أو فائتة تنزل المستوى درجة، وإجابتين صح ورا بعض ترفعه. في عدة أهداف: جولتين كاملتين ترفعه، وأي جولة فيها خطأ تنزله.</dd>
+        <dt>أبي أشوف الشرح مرة ثانية؟</dt>
+        <dd>من الرئيسية اضغط "الشرح والتجربة".</dd>
+      </dl>
+
+      <h3>نصائح لراحة العين أثناء الشاشات</h3>
+      <ul class="guide-ul tips">
+        <li><b>قاعدة 20-20-20:</b> كل 20 دقيقة انظر لشيء بعيد (حوالي 6 أمتار) لمدة 20 ثانية. تقدر تفعّل تذكير لها من الإعدادات.</li>
+        <li><b>رمّش أكثر:</b> النظر للشاشة يقلل الرمش تقريبًا للثلث أو النص، وهذا يجفف العين. رمّش ببطء بين فترة وفترة.</li>
+        <li><b>المسافة:</b> خل الشاشة على بعد ذراع تقريبًا (50 إلى 65 سم)، وأعلاها عند مستوى العين أو أقل بشوي.</li>
+        <li><b>الإضاءة:</b> لا تكون الشاشة أقوى بكثير من إضاءة الغرفة. خفف سطوعها أو زد إضاءة المكان، وقلل الانعكاسات عليها.</li>
+        <li><b>استراحات:</b> قوم وتحرك كل فترة، وارجع لتمارين "إراحة العين" بين الجلسات.</li>
+        <li><b>النظارات الزرقاء:</b> الأكاديمية الأمريكية لطب العيون ما توصي فيها، لأنه ما فيه دليل إن ضوء الشاشة الأزرق يسبب إجهاد العين.</li>
+        <li><b>إذا استمرت الأعراض</b> (جفاف، حرقة، صداع، زغللة) مع هذي النصائح، راجع طبيب عيون.</li>
+      </ul>
+      <p class="note">هذا البرنامج للتمرين على المتابعة والتركيز وليس علاجًا، ونتائجه تقيس الأداء داخل البرنامج فقط. الأدلة العلمية على فائدة تمارين العين نفسها محدودة؛ أقوى ما ينصح فيه الأطباء هو الاستراحات والرمش وضبط الشاشة.</p>
+      <p class="note sources">المصادر:
+        <a href="https://www.aao.org/newsroom/news-releases/detail/protect-your-eyes-in-home-office" target="_blank" rel="noopener">الأكاديمية الأمريكية لطب العيون (AAO)</a> ·
+        <a href="https://www.aao.org/newsroom/news-releases/detail/protect-your-eyes-from-too-much-screen-time" target="_blank" rel="noopener">AAO: وقت الشاشة</a> ·
+        <a href="https://pubmed.ncbi.nlm.nih.gov/35597519/" target="_blank" rel="noopener">مراجعة علاجات إجهاد الشاشة (2022)</a>
+      </p>
+      <div class="row">
+        <button data-back class="primary">الرئيسية</button>
+      </div>
+    </div>
+  </section>
+
   <!-- نتيجة الجلسة -->
   <section id="screen-result" class="screen">
     <div class="panel">
@@ -153,6 +216,10 @@
       <div class="field">
         <span class="label">صوت ردة الفعل عند الإجابة</span>
         <div class="options" id="sound-options"></div>
+      </div>
+      <div class="field">
+        <span class="label">تذكير 20-20-20 (كل 20 دقيقة والصفحة مفتوحة)</span>
+        <div class="options" id="reminder-options"></div>
       </div>
       <div class="field">
         <span class="label">أقصى سرعة</span>

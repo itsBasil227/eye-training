@@ -453,6 +453,11 @@
     loop.setPaused(p);
     $('pause-overlay').classList.toggle('hidden', !p);
     var brk = reason === 'break';
+    if (reason === 'reminder') {
+      $('pause-title').textContent = 'قاعدة 20-20-20';
+      $('pause-text').textContent = 'مرت 20 دقيقة. انظر لشيء بعيد (6 أمتار أو أكثر) لمدة 20 ثانية ورمّش ببطء. اضغط Space لما تكون جاهز.';
+      return;
+    }
     $('pause-title').textContent = brk ? 'وقت استراحة' : 'متوقف مؤقتًا';
     $('pause-text').textContent = brk
       ? 'صار لك ' + Math.round(cfg.safety.breakAfter / 60) + ' دقائق تتمرن. أرح عينك: انظر لشيء بعيد ورمّش، أو جرّب "إراحة العين" من الرئيسية. اضغط Space لما تكون جاهز، أو Esc للخروج.'
@@ -699,6 +704,12 @@
     buildOptions('size-options', [
       { value: 'small', label: 'صغير' }, { value: 'medium', label: 'متوسط' }, { value: 'large', label: 'كبير' }
     ], function (v) { return v === st.size; }, function (v) { store.setSettings({ size: v }); });
+    buildOptions('reminder-options', [
+      { value: true, label: 'مفعّل' }, { value: false, label: 'مطفأ' }
+    ], function (v) { return v === (store.getSettings().reminder === true); }, function (v) {
+      store.setSettings({ reminder: v });
+      reminderTimer.rest(Infinity);
+    });
     buildOptions('sound-options', [
       { value: true, label: 'مفعّل' }, { value: false, label: 'مطفأ' }
     ], function (v) { return v === st.sound; }, function (v) { store.setSettings({ sound: v }); });
@@ -739,6 +750,38 @@
     showHelp();
   });
   $('btn-settings').addEventListener('click', showSettings);
+  $('btn-guide').addEventListener('click', function () { $('screen-guide').scrollTop = 0; showScreen('guide'); });
+
+  // ---------- تذكير 20-20-20 ----------
+  // يعد الوقت والصفحة ظاهرة فقط، ويذكّر كل 20 دقيقة (اختياري من الإعدادات)
+  var reminderTimer = ET.stats.createBreakTimer(cfg.reminder.every, Infinity);
+  var reminderLeft = 0, reminderLast = performance.now();
+  function reminderTick() {
+    var now = performance.now(), dt = Math.min((now - reminderLast) / 1000, 5);
+    reminderLast = now;
+    if (store.getSettings().reminder !== true || document.hidden) return;
+    if (reminderLeft > 0) {
+      reminderLeft = Math.max(0, reminderLeft - dt);
+      $('reminder-count').textContent = Math.ceil(reminderLeft);
+      if (reminderLeft === 0) { playTone(); $('reminder-banner').classList.add('hidden'); }
+      return;
+    }
+    // أثناء تمارين الإراحة أو التوقف ما نذكّر
+    if (run && (run.kind === 'relief' || loop.paused)) return;
+    if (reminderTimer.addActive(dt)) showReminder();
+  }
+  function showReminder() {
+    playTone();
+    if (run) { setPaused(true, 'reminder'); return; }
+    reminderLeft = cfg.reminder.lookAway;
+    $('reminder-count').textContent = reminderLeft;
+    $('reminder-banner').classList.remove('hidden');
+  }
+  $('reminder-done').addEventListener('click', function () {
+    reminderLeft = 0;
+    $('reminder-banner').classList.add('hidden');
+  });
+  setInterval(reminderTick, 1000);
   $('btn-practice').addEventListener('click', function () { startTraining(true); });
   $('btn-help-start').addEventListener('click', function () {
     store.setHelpSeen(state.mode, $('help-dont-show').checked);
@@ -830,6 +873,7 @@
     getRun: function () { return run; },
     setPaused: setPaused,
     pressDir: pressDir,
-    pressNumber: pressNumber
+    pressNumber: pressNumber,
+    showReminder: function () { showReminder(); }
   };
 })();
