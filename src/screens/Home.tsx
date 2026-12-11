@@ -1,31 +1,25 @@
-/**
- * الرئيسية (المرحلة 1): حالة المعايرة + اختبار نظر حر.
- * الأهداف تتلون أخضر لما النظر عليها — نفس التغذية الراجعة اللي بتستخدمها التمارين.
- */
+/** الرئيسية: حالة المعايرة، اختيار التمرين ومدته، وساحة تجربة النظر. */
 import { useEffect, useRef, useState } from 'react';
 import { useGaze } from '../gaze/GazeContext';
 import { acceptanceRadius, type AccuracyResult } from '../gaze/calibration';
 import { GazeDot } from '../components/GazeDot';
-import { PATTERNS, PATTERN_NAMES, type PatternId } from '../exercises/pursuit';
-
-export interface PursuitChoice {
-  duration: number;
-  pattern: PatternId | 'all';
-}
+import { PATTERNS, PATTERN_NAMES } from '../exercises/pursuit';
+import { EXERCISES, exerciseById, type ExerciseChoice } from '../exercises/catalog';
 
 const DURATIONS = [30, 60, 90, 120];
 
-export function Home({ calibration, onRecalibrate, onSetup, showDot, setShowDot, pursuit, setPursuit, onStartPursuit }: {
+export function Home({ calibration, onRecalibrate, onSetup, showDot, setShowDot, choice, setChoice, onStart }: {
   calibration: AccuracyResult | null;
   onRecalibrate: () => void;
   onSetup: () => void;
   showDot: boolean;
   setShowDot: (v: boolean) => void;
-  pursuit: PursuitChoice;
-  setPursuit: (c: PursuitChoice) => void;
-  onStartPursuit: () => void;
+  choice: ExerciseChoice;
+  setChoice: (c: ExerciseChoice) => void;
+  onStart: () => void;
 }) {
   const [playground, setPlayground] = useState(false);
+  const def = exerciseById(choice.id);
 
   if (playground) return <Playground showDot={showDot} onExit={() => setPlayground(false)} />;
 
@@ -42,43 +36,50 @@ export function Home({ calibration, onRecalibrate, onSetup, showDot, setShowDot,
         )}
 
         <div className="exercise-card">
-          <div className="ex-head">
-            <b>التتبّع السلس</b>
-            <span>هدف يتحرك بنعومة والسرعة تزيد تدريجيًا. تابعه بعينك بدون ما تحرك رأسك.</span>
-          </div>
           <div className="field">
+            <span className="label">التمرين</span>
+            <div className="options">
+              {EXERCISES.map((e) => (
+                <button
+                  key={e.id}
+                  className={'opt' + (choice.id === e.id ? ' selected' : '')}
+                  onClick={() => setChoice({ ...choice, id: e.id })}
+                >
+                  {e.title}
+                </button>
+              ))}
+            </div>
+          </div>
+          <p className="ex-desc">{def.description}</p>
+          {choice.id === 'pursuit' && <div className="field">
             <span className="label">المسار</span>
             <div className="options">
               {(['all', ...PATTERNS] as const).map((p) => (
                 <button
                   key={p}
-                  className={'opt' + (pursuit.pattern === p ? ' selected' : '')}
-                  onClick={() => setPursuit({ ...pursuit, pattern: p })}
+                  className={'opt' + (choice.pattern === p ? ' selected' : '')}
+                  onClick={() => setChoice({ ...choice, pattern: p })}
                 >
                   {p === 'all' ? 'الكل بالترتيب' : PATTERN_NAMES[p]}
                 </button>
               ))}
             </div>
-          </div>
+          </div>}
           <div className="field">
             <span className="label">المدة</span>
             <div className="options">
               {DURATIONS.map((d) => (
                 <button
                   key={d}
-                  className={'opt' + (pursuit.duration === d ? ' selected' : '')}
-                  onClick={() => setPursuit({ ...pursuit, duration: d })}
+                  className={'opt' + (choice.duration === d ? ' selected' : '')}
+                  onClick={() => setChoice({ ...choice, duration: d })}
                 >
                   {d} ثانية
                 </button>
               ))}
             </div>
           </div>
-          <button className="primary" onClick={onStartPursuit}>ابدأ التتبّع السلس</button>
-        </div>
-
-        <div className="card muted">
-          <span>القفزات، التثبيت، والتركيز تُضاف في المرحلة القادمة.</span>
+          <button className="primary" onClick={onStart}>ابدأ {def.title}</button>
         </div>
 
         <button className="secondary-wide" onClick={() => setPlayground(true)}>جرّب تتبّع النظر بحرية</button>

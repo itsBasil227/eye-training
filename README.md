@@ -24,7 +24,9 @@ npm run build    # نسخة للنشر في dist/
 - `src/gaze/WebGazerProvider.ts`: التنفيذ الحالي. يحمّل `public/webgazer/webgazer.js` الجاهز، ويُنسخ تلقائيًا من `node_modules` عبر `scripts/copy-mediapipe.mjs`.
 - `src/gaze/smoothing.ts`: تنعيم One Euro مع إهمال القفزات الشاذة.
 - `src/gaze/calibration.ts` و `faceChecks.ts`: منطق المعايرة واختبار الدقة وفحوصات الإعداد.
-- `src/screens/`: الإعداد، المعايرة، الرئيسية.
+- `src/exercises/`: التمارين الأربعة (تتبّع سلس، قفزات، تثبيت، تركيز) كمنطق خالص، و`catalog.ts` يجمعها.
+- `src/scoring/`: التقييم لكل إطار (الوقت داخل الدائرة، متوسط الخطأ) وزمن الوصول في القفزات.
+- `src/screens/`: الإعداد، المعايرة، الرئيسية، التمرين، النتيجة.
 
 ## الرخصة
 

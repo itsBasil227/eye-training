@@ -22,14 +22,20 @@ export function Results({ result, onAgain, onHome }: { result: ExerciseResult; o
           <tbody>
             <tr><td>متوسط الخطأ</td><td className="num">{px(s.meanErrorPx)}</td></tr>
             <tr><td>وقت التقاط النظر</td><td className="num">{pct(s.trackingPct)}</td></tr>
+            {result.latency && (
+              <>
+                <tr><td>وسيط زمن الوصول للهدف (تقريبي)</td><td className="num">{result.latency.medianMs === null ? '—' : Math.round(result.latency.medianMs) + ' ملي ثانية'}</td></tr>
+                <tr><td>الأهداف اللي وصلها نظرك</td><td className="num">{pct(result.latency.arrivedPct)} من {result.latency.count}</td></tr>
+              </>
+            )}
           </tbody>
         </table>
 
         {result.segments.length > 1 && (
           <>
-            <h3>حسب النمط</h3>
+            <h3>حسب المرحلة</h3>
             <table className="results">
-              <thead><tr><th>النمط</th><th>على الهدف</th><th>متوسط الخطأ</th></tr></thead>
+              <thead><tr><th>المرحلة</th><th>على الهدف</th><th>متوسط الخطأ</th></tr></thead>
               <tbody>
                 {result.segments.map((g) => (
                   <tr key={g.key}>
@@ -45,6 +51,9 @@ export function Results({ result, onAgain, onHome }: { result: ExerciseResult; o
 
         {lowTracking && (
           <p className="warn-text">الكاميرا ما التقطت نظرك أغلب الوقت. تأكد من الإضاءة وإن وجهك ظاهر، أو أعد المعايرة.</p>
+        )}
+        {result.latency && (
+          <p className="note">زمن الوصول تقريبي: الكاميرا تلتقط حوالي 30 صورة في الثانية، والتنعيم يضيف تأخيرًا، فالرقم أعلى من زمن حركة العين الفعلي.</p>
         )}
         <p className="note">النتائج تقيس أداءك داخل التطبيق فقط، ودقتها محدودة بدقة تتبّع الكاميرا.</p>
         <div className="row">

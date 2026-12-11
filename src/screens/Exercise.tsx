@@ -8,6 +8,7 @@ import { useGaze } from '../gaze/GazeContext';
 import { acceptanceRadius } from '../gaze/calibration';
 import type { ExerciseInstance } from '../exercises/types';
 import { Hysteresis, ScoreTracker, type Summary } from '../scoring/metrics';
+import { LatencyTracker, type LatencySummary } from '../scoring/latency';
 
 export interface ExerciseResult {
   exercise: string;
@@ -17,6 +18,8 @@ export interface ExerciseResult {
   radius: number;
   summary: Summary;
   segments: { key: string; label: string; summary: Summary }[];
+  /** للقفزات فقط: زمن وصول النظر */
+  latency?: LatencySummary;
 }
 
 const COUNTDOWN = 3;
@@ -30,6 +33,7 @@ const COLORS = {
   ring: 'rgba(230, 235, 241, 0.10)',
   dot: 'rgba(111, 147, 179, 0.8)',
   neutral: '#aab3be',
+  distractor: '#5d6672',
 };
 
 export function Exercise({ id, title, create, segmentLabel, showGazeDot, onFinish, onExit }: {
@@ -72,6 +76,8 @@ export function Exercise({ id, title, create, segmentLabel, showGazeDot, onFinis
     const radius = acceptanceRadius(w, h);
     const score = new ScoreTracker(radius);
     const color = new Hysteresis();
+    const latency = ex.onset ? new LatencyTracker() : null;
+    let lastOnset = -1;
     let countdown = COUNTDOWN;
     let last = 0;
     let raf = 0;
@@ -100,6 +106,14 @@ export function Exercise({ id, title, create, segmentLabel, showGazeDot, onFinis
           const g = latest.current;
           const gaze = g && now - g.t <= STALE_MS ? g : null;
           const inside = tg.scored ? score.add(dt, gaze, tg, ex.segment()) : null;
+          if (latency && ex.onset) {
+            const o = ex.onset();
+            // الإطار اللي ظهر فيه الهدف الجديد هو بداية القياس
+            if (o !== lastOnset) {
+              lastOnset = o;
+              latency.onset(ex.elapsed());
+            } else latency.frame(ex.elapsed(), inside);
+          }
           on = color.update(inside, dt);
         }
       } else {
@@ -111,6 +125,15 @@ export function Exercise({ id, title, create, segmentLabel, showGazeDot, onFinis
       const tg = ex.target();
       ctx.fillStyle = COLORS.bg;
       ctx.fillRect(0, 0, w, h);
+      // المشتتات (رمادية، بدون وميض)
+      if (ex.extras) {
+        ctx.fillStyle = COLORS.distractor;
+        for (const d of ex.extras()) {
+          ctx.beginPath();
+          ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
       // دائرة القبول (خفيفة) حتى يعرف المستخدم قد إيش لازم يكون قريب
       ctx.beginPath();
       ctx.arc(tg.x, tg.y, radius, 0, Math.PI * 2);
@@ -122,10 +145,12 @@ export function Exercise({ id, title, create, segmentLabel, showGazeDot, onFinis
       // رمادي وقت العد التنازلي والانتقال بين الأنماط (ما يُقيَّم)
       ctx.fillStyle = countdown > 0 || !scoredNow ? COLORS.neutral : on ? COLORS.on : COLORS.off;
       ctx.fill();
-      ctx.beginPath();
-      ctx.arc(tg.x, tg.y, Math.max(3, tg.r * 0.18), 0, Math.PI * 2);
-      ctx.fillStyle = '#14171c';
-      ctx.fill();
+      if (tg.r >= 10) {
+        ctx.beginPath();
+        ctx.arc(tg.x, tg.y, Math.max(3, tg.r * 0.18), 0, Math.PI * 2);
+        ctx.fillStyle = '#14171c';
+        ctx.fill();
+      }
 
       if (showGazeDot && latest.current && now - latest.current.t <= STALE_MS) {
         ctx.beginPath();
@@ -157,6 +182,7 @@ export function Exercise({ id, title, create, segmentLabel, showGazeDot, onFinis
           radius,
           summary: score.summary(),
           segments: score.segments().map((s) => ({ ...s, label: segmentLabel(s.key) })),
+          latency: latency?.summary(),
         });
         return;
       }
