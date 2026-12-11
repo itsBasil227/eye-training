@@ -1,0 +1,141 @@
+/* تصميم داكن هادئ، RTL */
+:root {
+  --bg: #14171c;
+  --panel: #1b1f26;
+  --line: #2a313b;
+  --text: #d5dbe3;
+  --muted: #9aa4b1;
+  --accent: #6f93b3;
+  --ok: #8fbf9a;
+  --warn: #d9b97a;
+  --bad: #c98f86;
+}
+
+* { box-sizing: border-box; }
+html, body, #root { margin: 0; height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif;
+  font-size: 16px;
+  overflow: hidden;
+}
+
+.screen { position: fixed; inset: 0; }
+.screen.center { display: flex; overflow-y: auto; padding: 16px; }
+.screen.center > .panel { margin: auto; }
+
+.panel {
+  width: min(560px, 100%);
+  padding: 28px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+h1 { margin: 0 0 6px; font-size: 26px; font-weight: 600; }
+.sub { margin: 0 0 18px; color: var(--muted); line-height: 1.7; }
+.note { margin: 16px 0 0; font-size: 13px; color: #8a929d; line-height: 1.7; }
+.error { color: var(--bad); line-height: 1.7; }
+
+button {
+  font: inherit; color: inherit; cursor: pointer;
+  border-radius: 10px; border: 1px solid #2d343e; background: #222831;
+  padding: 10px 16px;
+}
+button:hover:not(:disabled) { background: #29303a; }
+button:disabled { opacity: 0.45; cursor: default; }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.primary { width: 100%; margin-top: 8px; padding: 14px; font-size: 18px; background: #34506a; border-color: #3f6080; }
+.primary:hover:not(:disabled) { background: #3a5a77; }
+.link { background: transparent; border-color: transparent; color: #9fb6cc; padding: 6px 10px; }
+.links { display: flex; justify-content: center; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+.row { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+.row .primary { margin-top: 0; flex: 1; }
+
+kbd {
+  display: inline-block; padding: 1px 6px; font: 600 12px/1.6 inherit;
+  background: #2a313b; border: 1px solid #3a4350; border-bottom-width: 2px; border-radius: 6px;
+}
+
+.bullets { margin: 0 0 18px; padding: 0 20px 0 0; line-height: 1.9; color: #c3cad3; }
+
+.check { display: flex; align-items: center; gap: 8px; margin-top: 12px; color: #c3cad3; cursor: pointer; }
+.check input { width: 18px; height: 18px; accent-color: var(--accent); }
+
+/* شاشة الإعداد */
+.preview-slot { height: 250px; }
+.checks { list-style: none; margin: 8px 0 12px; padding: 0; }
+.checks li { display: flex; gap: 10px; align-items: center; padding: 6px 0; line-height: 1.6; }
+.checks .icon {
+  flex: 0 0 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 13px; font-weight: 700; color: #14171c;
+}
+.checks .ok .icon { background: var(--ok); }
+.checks .warn .icon { background: var(--warn); }
+.checks .bad .icon { background: var(--bad); }
+.checks .bad { color: #e2b3ab; }
+
+/* معاينة WebGazer: تظهر في شاشة الإعداد فقط، في مكان preview-slot */
+#webgazerVideoContainer { display: none !important; }
+body.gaze-preview #webgazerVideoContainer {
+  display: block !important;
+  position: fixed !important;
+  border-radius: 10px;
+  overflow: hidden;
+  z-index: 10;
+}
+
+/* المعايرة */
+.calib { cursor: crosshair; }
+.calib-help {
+  /* بين الصف الأول والثاني من نقاط المعايرة حتى ما يغطي أي نقطة */
+  position: absolute; top: 27%; left: 50%; transform: translate(-50%, -50%);
+  width: min(640px, 94vw); text-align: center; line-height: 1.7;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  color: var(--muted); z-index: 5;
+}
+.calib-help b { color: var(--text); font-size: 18px; }
+.calib-dot {
+  position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; padding: 0;
+  border-radius: 50%; border: 2px solid #e6ebf1;
+  background: conic-gradient(var(--accent) calc(var(--fill) * 360deg), #3a4350 0);
+  color: #fff; font-size: 13px; font-weight: 700;
+}
+.calib-dot::after {
+  content: ''; position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px;
+  border-radius: 50%; background: #fff;
+}
+.calib-dot.done { background: var(--ok); color: #14171c; cursor: default; }
+.calib-dot.done::after { display: none; }
+.test-dot {
+  position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%;
+  background: #e6ebf1; box-shadow: 0 0 0 6px rgba(230, 235, 241, 0.15);
+  animation: appear 0.3s ease-out;
+}
+@keyframes appear { from { transform: scale(0.3); opacity: 0; } }
+
+.headline { text-align: center; margin: 10px 0 14px; }
+.headline .num { font-size: 52px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.headline .label { color: var(--muted); font-size: 14px; }
+.headline.good .num { color: var(--ok); }
+.headline.ok .num { color: var(--warn); }
+.headline.poor .num, .headline.nodata .num { color: var(--bad); }
+.verdict { line-height: 1.8; }
+
+/* الرئيسية */
+.status { margin: 0 0 14px; padding: 10px 12px; border-radius: 10px; background: #20252d; color: #c3cad3; }
+.card { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; margin-bottom: 8px; border-radius: 10px; border: 1px dashed #3a4350; color: var(--muted); line-height: 1.7; }
+.card b { color: var(--text); }
+
+/* ساحة التجربة + التغذية الراجعة */
+.target {
+  position: absolute; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%;
+  background: var(--bad); opacity: 0.85;
+  transition: background-color 0.25s;
+}
+.target.on { background: var(--ok); }
+.gaze-dot {
+  position: fixed; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.8); background: rgba(111, 147, 179, 0.45);
+  pointer-events: none; z-index: 20; opacity: 0;
+}
