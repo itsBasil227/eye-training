@@ -199,6 +199,8 @@ export function Exercise({ id, title, create, segmentLabel, showGazeDot, onFinis
       }
     };
     const autoPause = () => setPause(true);
+    // تذكير 20-20-20 من التطبيق يوقف التمرين
+    addEventListener('eye-reminder', autoPause);
     const onVis = () => document.hidden && autoPause();
     addEventListener('keydown', onKey);
     addEventListener('blur', autoPause);
@@ -209,6 +211,7 @@ export function Exercise({ id, title, create, segmentLabel, showGazeDot, onFinis
       removeEventListener('resize', onResize);
       removeEventListener('keydown', onKey);
       removeEventListener('blur', autoPause);
+      removeEventListener('eye-reminder', autoPause);
       document.removeEventListener('visibilitychange', onVis);
     };
     // التمرين يُنشأ مرة واحدة عند فتح الشاشة

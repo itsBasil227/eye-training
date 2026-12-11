@@ -6,9 +6,9 @@ import { GazeDot } from '../components/GazeDot';
 import { PATTERNS, PATTERN_NAMES } from '../exercises/pursuit';
 import { EXERCISES, exerciseById, type ExerciseChoice } from '../exercises/catalog';
 
-const DURATIONS = [30, 60, 90, 120];
+const DURATIONS = [30, 60, 90, 120, 180];
 
-export function Home({ calibration, onRecalibrate, onSetup, showDot, setShowDot, choice, setChoice, onStart }: {
+export function Home({ calibration, onRecalibrate, onSetup, showDot, setShowDot, choice, setChoice, onStart, onHistory, onSettings }: {
   calibration: AccuracyResult | null;
   onRecalibrate: () => void;
   onSetup: () => void;
@@ -17,6 +17,8 @@ export function Home({ calibration, onRecalibrate, onSetup, showDot, setShowDot,
   choice: ExerciseChoice;
   setChoice: (c: ExerciseChoice) => void;
   onStart: () => void;
+  onHistory: () => void;
+  onSettings: () => void;
 }) {
   const [playground, setPlayground] = useState(false);
   const def = exerciseById(choice.id);
@@ -68,7 +70,7 @@ export function Home({ calibration, onRecalibrate, onSetup, showDot, setShowDot,
           <div className="field">
             <span className="label">المدة</span>
             <div className="options">
-              {DURATIONS.map((d) => (
+              {[...new Set([...DURATIONS, choice.duration])].sort((a, b) => a - b).map((d) => (
                 <button
                   key={d}
                   className={'opt' + (choice.duration === d ? ' selected' : '')}
@@ -88,6 +90,8 @@ export function Home({ calibration, onRecalibrate, onSetup, showDot, setShowDot,
           إظهار نقطة النظر
         </label>
         <div className="links">
+          <button className="link" onClick={onHistory}>السجل والتقدم</button>
+          <button className="link" onClick={onSettings}>الإعدادات</button>
           <button className="link" onClick={onRecalibrate}>إعادة المعايرة</button>
           <button className="link" onClick={onSetup}>إعداد الكاميرا</button>
         </div>

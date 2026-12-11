@@ -4,7 +4,13 @@ import type { ExerciseResult } from './Exercise';
 const pct = (x: number | null) => (x === null ? '—' : `⁦${Math.round(x)}%⁩`);
 const px = (x: number | null) => (x === null ? '—' : `${Math.round(x)} بكسل`);
 
-export function Results({ result, onAgain, onHome }: { result: ExerciseResult; onAgain: () => void; onHome: () => void }) {
+export function Results({ result, saved, onAgain, onHome, onHistory }: {
+  result: ExerciseResult;
+  saved: boolean;
+  onAgain: () => void;
+  onHome: () => void;
+  onHistory: () => void;
+}) {
   const s = result.summary;
   const lowTracking = s.trackingPct !== null && s.trackingPct < 70;
   return (
@@ -55,9 +61,11 @@ export function Results({ result, onAgain, onHome }: { result: ExerciseResult; o
         {result.latency && (
           <p className="note">زمن الوصول تقريبي: الكاميرا تلتقط حوالي 30 صورة في الثانية، والتنعيم يضيف تأخيرًا، فالرقم أعلى من زمن حركة العين الفعلي.</p>
         )}
+        {!saved && <p className="warn-text">تعذر حفظ النتيجة في هذا المتصفح، فما بتظهر في السجل بعد إغلاق الصفحة.</p>}
         <p className="note">النتائج تقيس أداءك داخل التطبيق فقط، ودقتها محدودة بدقة تتبّع الكاميرا.</p>
         <div className="row">
           <button className="primary" onClick={onAgain}>مرة أخرى</button>
+          <button onClick={onHistory}>السجل</button>
           <button onClick={onHome}>الرئيسية</button>
         </div>
       </div>

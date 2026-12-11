@@ -179,3 +179,40 @@ h3 { margin: 18px 0 6px; font-size: 16px; }
 h2 { margin: 0 0 8px; font-size: 22px; }
 
 .ex-desc { margin: 0 0 12px; color: var(--muted); font-size: 14px; line-height: 1.7; }
+
+/* السجل */
+.panel.wide { width: min(680px, 100%); }
+.tabs { margin-bottom: 14px; }
+.empty { color: var(--muted); padding: 24px 0; text-align: center; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 6px; }
+.stats > div { background: #20252d; border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 2px; }
+.stats span { color: var(--muted); font-size: 13px; }
+.stats b { font-size: 22px; font-variant-numeric: tabular-nums; }
+.chart-wrap { position: relative; margin: 4px 0 8px; }
+.chart { display: block; width: 100%; height: auto; }
+.chart .grid { stroke: #262c35; stroke-width: 1; }
+.chart .axis { fill: #6b737e; font-size: 11px; font-family: inherit; }
+.chart .line { fill: none; stroke: #7fa7c9; stroke-width: 2; stroke-linejoin: round; }
+.chart .pt { fill: #7fa7c9; stroke: var(--panel); stroke-width: 2; }
+.chart .cross { stroke: #3a4350; stroke-width: 1; }
+.chart-tip {
+  position: absolute; top: -8px; transform: translateX(-50%); white-space: nowrap;
+  padding: 4px 10px; font-size: 12px; border-radius: 6px; pointer-events: none;
+  background: #262c35; border: 1px solid #333b46; color: var(--text);
+}
+.danger { color: #d9a39b; }
+
+/* الإعدادات */
+.range-row { display: flex; align-items: center; gap: 10px; }
+.range-row input { flex: 1; accent-color: var(--accent); }
+.range-end { font-size: 13px; color: #aab3be; white-space: nowrap; }
+.range-value { margin-top: 4px; font-size: 14px; color: #c3cad3; text-align: center; }
+.hint-text { margin: 6px 0 0; font-size: 13px; color: #8a929d; line-height: 1.6; }
+
+/* تذكير 20-20-20 */
+.reminder {
+  position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 50;
+  width: min(520px, 94vw); display: flex; flex-direction: column; gap: 6px; align-items: center; text-align: center;
+  padding: 14px 16px; border-radius: 12px; background: #24303c; border: 1px solid #3f6080; line-height: 1.7;
+}
+.reminder button { padding: 6px 22px; }
