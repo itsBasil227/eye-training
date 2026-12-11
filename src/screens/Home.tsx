@@ -6,13 +6,25 @@ import { useEffect, useRef, useState } from 'react';
 import { useGaze } from '../gaze/GazeContext';
 import { acceptanceRadius, type AccuracyResult } from '../gaze/calibration';
 import { GazeDot } from '../components/GazeDot';
+import { PATTERNS, PATTERN_NAMES, type PatternId } from '../exercises/pursuit';
 
-export function Home({ calibration, onRecalibrate, onSetup }: {
+export interface PursuitChoice {
+  duration: number;
+  pattern: PatternId | 'all';
+}
+
+const DURATIONS = [30, 60, 90, 120];
+
+export function Home({ calibration, onRecalibrate, onSetup, showDot, setShowDot, pursuit, setPursuit, onStartPursuit }: {
   calibration: AccuracyResult | null;
   onRecalibrate: () => void;
   onSetup: () => void;
+  showDot: boolean;
+  setShowDot: (v: boolean) => void;
+  pursuit: PursuitChoice;
+  setPursuit: (c: PursuitChoice) => void;
+  onStartPursuit: () => void;
 }) {
-  const [showDot, setShowDot] = useState(true);
   const [playground, setPlayground] = useState(false);
 
   if (playground) return <Playground showDot={showDot} onExit={() => setPlayground(false)} />;
@@ -25,16 +37,51 @@ export function Home({ calibration, onRecalibrate, onSetup }: {
 
         {calibration && (
           <div className="status">
-            دقة المعايرة: <b>{Math.round(calibration.accuracyPct)}%</b> · متوسط الخطأ {Math.round(calibration.meanErrorPx)} بكسل
+            دقة المعايرة: <b>{'\u2066' + Math.round(calibration.accuracyPct) + '%\u2069'}</b> · متوسط الخطأ {Math.round(calibration.meanErrorPx)} بكسل
           </div>
         )}
 
-        <div className="card muted">
-          <b>التمارين</b>
-          <span>التتبّع السلس، القفزات، التثبيت، والتركيز — تُضاف في المراحل القادمة.</span>
+        <div className="exercise-card">
+          <div className="ex-head">
+            <b>التتبّع السلس</b>
+            <span>هدف يتحرك بنعومة والسرعة تزيد تدريجيًا. تابعه بعينك بدون ما تحرك رأسك.</span>
+          </div>
+          <div className="field">
+            <span className="label">المسار</span>
+            <div className="options">
+              {(['all', ...PATTERNS] as const).map((p) => (
+                <button
+                  key={p}
+                  className={'opt' + (pursuit.pattern === p ? ' selected' : '')}
+                  onClick={() => setPursuit({ ...pursuit, pattern: p })}
+                >
+                  {p === 'all' ? 'الكل بالترتيب' : PATTERN_NAMES[p]}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="field">
+            <span className="label">المدة</span>
+            <div className="options">
+              {DURATIONS.map((d) => (
+                <button
+                  key={d}
+                  className={'opt' + (pursuit.duration === d ? ' selected' : '')}
+                  onClick={() => setPursuit({ ...pursuit, duration: d })}
+                >
+                  {d} ثانية
+                </button>
+              ))}
+            </div>
+          </div>
+          <button className="primary" onClick={onStartPursuit}>ابدأ التتبّع السلس</button>
         </div>
 
-        <button className="primary" onClick={() => setPlayground(true)}>جرّب تتبّع النظر</button>
+        <div className="card muted">
+          <span>القفزات، التثبيت، والتركيز تُضاف في المرحلة القادمة.</span>
+        </div>
+
+        <button className="secondary-wide" onClick={() => setPlayground(true)}>جرّب تتبّع النظر بحرية</button>
         <label className="check">
           <input type="checkbox" checked={showDot} onChange={(e) => setShowDot(e.target.checked)} />
           إظهار نقطة النظر

@@ -142,7 +142,7 @@ function ResultView({ result, radius, onRetry, onContinue }: {
       <div className="panel">
         <h1>نتيجة المعايرة</h1>
         <div className={'headline ' + result.verdict}>
-          <div className="num">{Math.round(result.accuracyPct)}%</div>
+          <div className="num">{'\u2066' + Math.round(result.accuracyPct) + '%\u2069'}</div>
           <div className="label">من نظراتك كانت داخل دائرة الهدف (نصف قطرها {radius} بكسل)</div>
         </div>
         <p className={'verdict ' + result.verdict}><b>{v.title}.</b> {v.text}</p>

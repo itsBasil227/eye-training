@@ -23,6 +23,8 @@ function createProvider(): GazeProvider {
 export function GazeProviderRoot({ children }: { children: ReactNode }) {
   const provider = useMemo(createProvider, []);
   const latest = useRef<GazePoint | null>(null);
+  // للاختبار أثناء التطوير فقط (ما يدخل في نسخة النشر)
+  if (import.meta.env.DEV) (window as unknown as { __gazeLatest?: typeof latest }).__gazeLatest = latest;
   const subs = useRef(new Set<(p: GazePoint | null) => void>());
   const [smoother] = useState(() => new GazeSmoother());
 

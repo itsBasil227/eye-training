@@ -139,3 +139,41 @@ body.gaze-preview #webgazerVideoContainer {
   border: 2px solid rgba(255, 255, 255, 0.8); background: rgba(111, 147, 179, 0.45);
   pointer-events: none; z-index: 20; opacity: 0;
 }
+
+/* بطاقة التمرين والخيارات */
+.exercise-card { padding: 14px; margin-bottom: 10px; border-radius: 12px; background: #20252d; border: 1px solid #2d343e; }
+.ex-head { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; line-height: 1.7; }
+.ex-head b { font-size: 18px; }
+.ex-head span { color: var(--muted); font-size: 14px; }
+.field { margin-bottom: 12px; }
+.label { display: block; margin-bottom: 6px; color: var(--muted); font-size: 14px; }
+.options { display: flex; flex-wrap: wrap; gap: 6px; }
+.opt { padding: 7px 12px; font-size: 14px; }
+.opt.selected { border-color: var(--accent); background: #24303c; }
+.secondary-wide { width: 100%; margin-top: 4px; padding: 11px; }
+h3 { margin: 18px 0 6px; font-size: 16px; }
+.warn-text { color: var(--warn); line-height: 1.7; }
+
+.results { width: 100%; border-collapse: collapse; }
+.results th { padding: 6px 4px; font-weight: 500; font-size: 13px; color: var(--muted); text-align: right; border-bottom: 1px solid #2d343e; }
+.results th:not(:first-child) { text-align: left; }
+.results td { padding: 8px 4px; border-bottom: 1px solid #262c35; }
+.results td.num { text-align: left; font-variant-numeric: tabular-nums; color: #e3e8ee; }
+
+/* شاشة التمرين */
+.exercise .stage { display: block; width: 100%; height: 100%; }
+.hud {
+  position: absolute; top: 12px; right: 12px; left: 12px;
+  display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  font-size: 16px; color: #aab3be; pointer-events: none;
+}
+.hud b { color: #e3e8ee; font-variant-numeric: tabular-nums; }
+.hud .time { font-variant-numeric: tabular-nums; }
+.countdown {
+  position: absolute; top: 22%; left: 50%; transform: translate(-50%, -50%);
+  font-size: 64px; font-weight: 600; color: #aab3be; pointer-events: none;
+}
+.hint { position: absolute; bottom: 12px; left: 0; right: 0; text-align: center; font-size: 14px; color: #8a929d; pointer-events: none; }
+.overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(20, 23, 28, 0.75); }
+.panel.small { width: min(400px, 92vw); text-align: center; }
+h2 { margin: 0 0 8px; font-size: 22px; }
