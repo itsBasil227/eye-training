@@ -34,14 +34,17 @@ const COLORS = {
   dot: 'rgba(111, 147, 179, 0.8)',
   neutral: '#aab3be',
   distractor: '#5d6672',
+  plain: '#e6ebf1',
 };
 
-export function Exercise({ id, title, create, segmentLabel, showGazeDot, onFinish, onExit }: {
+export function Exercise({ id, title, create, segmentLabel, showGazeDot, measure, onFinish, onExit }: {
   id: string;
   title: string;
   create: (w: number, h: number) => ExerciseInstance;
   segmentLabel: (key: string) => string;
   showGazeDot: boolean;
+  /** false = بدون كاميرا: الهدف بلون ثابت وما فيه تقييم */
+  measure: boolean;
   onFinish: (r: ExerciseResult) => void;
   onExit: () => void;
 }) {
@@ -103,7 +106,7 @@ export function Exercise({ id, title, create, segmentLabel, showGazeDot, onFinis
           ex.update(dt);
           const tg = ex.target();
           scoredNow = tg.scored;
-          const g = latest.current;
+          const g = measure ? latest.current : null;
           const gaze = g && now - g.t <= STALE_MS ? g : null;
           const inside = tg.scored ? score.add(dt, gaze, tg, ex.segment()) : null;
           if (latency && ex.onset) {
@@ -135,15 +138,17 @@ export function Exercise({ id, title, create, segmentLabel, showGazeDot, onFinis
         }
       }
       // دائرة القبول (خفيفة) حتى يعرف المستخدم قد إيش لازم يكون قريب
-      ctx.beginPath();
-      ctx.arc(tg.x, tg.y, radius, 0, Math.PI * 2);
-      ctx.strokeStyle = COLORS.ring;
-      ctx.lineWidth = 2;
-      ctx.stroke();
+      if (measure) {
+        ctx.beginPath();
+        ctx.arc(tg.x, tg.y, radius, 0, Math.PI * 2);
+        ctx.strokeStyle = COLORS.ring;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
       ctx.beginPath();
       ctx.arc(tg.x, tg.y, tg.r, 0, Math.PI * 2);
       // رمادي وقت العد التنازلي والانتقال بين الأنماط (ما يُقيَّم)
-      ctx.fillStyle = countdown > 0 || !scoredNow ? COLORS.neutral : on ? COLORS.on : COLORS.off;
+      ctx.fillStyle = !measure ? COLORS.plain : countdown > 0 || !scoredNow ? COLORS.neutral : on ? COLORS.on : COLORS.off;
       ctx.fill();
       if (tg.r >= 10) {
         ctx.beginPath();
@@ -152,7 +157,7 @@ export function Exercise({ id, title, create, segmentLabel, showGazeDot, onFinis
         ctx.fill();
       }
 
-      if (showGazeDot && latest.current && now - latest.current.t <= STALE_MS) {
+      if (measure && showGazeDot && latest.current && now - latest.current.t <= STALE_MS) {
         ctx.beginPath();
         ctx.arc(latest.current.x, latest.current.y, 9, 0, Math.PI * 2);
         ctx.strokeStyle = 'rgba(255,255,255,0.8)';
@@ -224,7 +229,7 @@ export function Exercise({ id, title, create, segmentLabel, showGazeDot, onFinis
       <canvas ref={canvas} className="stage" />
       <div className="hud">
         <span>{title} · {hud.label}</span>
-        <span>على الهدف <b>{hud.inside === null ? '—' : '\u2066' + Math.round(hud.inside) + '%\u2069'}</b></span>
+        {measure && <span>على الهدف <b>{hud.inside === null ? '—' : '\u2066' + Math.round(hud.inside) + '%\u2069'}</b></span>}
         <span dir="ltr" className="time">{mm}:{ss}</span>
       </div>
       {hud.countdown > 0 && !paused && <div className="countdown">{hud.countdown}</div>}

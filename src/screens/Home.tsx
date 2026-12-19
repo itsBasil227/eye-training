@@ -8,7 +8,8 @@ import { EXERCISES, exerciseById, type ExerciseChoice } from '../exercises/catal
 
 const DURATIONS = [30, 60, 90, 120, 180];
 
-export function Home({ calibration, onRecalibrate, onSetup, showDot, setShowDot, choice, setChoice, onStart, onHistory, onSettings }: {
+export function Home({ noCamera, calibration, onRecalibrate, onSetup, showDot, setShowDot, choice, setChoice, onStart, onHistory, onSettings }: {
+  noCamera: boolean;
   calibration: AccuracyResult | null;
   onRecalibrate: () => void;
   onSetup: () => void;
@@ -31,7 +32,8 @@ export function Home({ calibration, onRecalibrate, onSetup, showDot, setShowDot,
         <h1>Eye Training</h1>
         <p className="sub">تدريب التتبّع البصري والتركيز بعينك فقط.</p>
 
-        {calibration && (
+        {noCamera && <div className="status">بدون كاميرا: التمارين تشتغل بدون قياس للنظر.</div>}
+        {!noCamera && calibration && (
           <div className="status">
             دقة المعايرة: <b>{'\u2066' + Math.round(calibration.accuracyPct) + '%\u2069'}</b> · متوسط الخطأ {Math.round(calibration.meanErrorPx)} بكسل
           </div>
@@ -52,7 +54,7 @@ export function Home({ calibration, onRecalibrate, onSetup, showDot, setShowDot,
               ))}
             </div>
           </div>
-          <p className="ex-desc">{def.description}</p>
+          <p className="ex-desc">{(noCamera && def.descriptionNoCamera) || def.description}</p>
           {choice.id === 'pursuit' && <div className="field">
             <span className="label">المسار</span>
             <div className="options">
@@ -84,16 +86,20 @@ export function Home({ calibration, onRecalibrate, onSetup, showDot, setShowDot,
           <button className="primary" onClick={onStart}>ابدأ {def.title}</button>
         </div>
 
-        <button className="secondary-wide" onClick={() => setPlayground(true)}>جرّب تتبّع النظر بحرية</button>
-        <label className="check">
-          <input type="checkbox" checked={showDot} onChange={(e) => setShowDot(e.target.checked)} />
-          إظهار نقطة النظر
-        </label>
+        {!noCamera && (
+          <>
+            <button className="secondary-wide" onClick={() => setPlayground(true)}>جرّب تتبّع النظر بحرية</button>
+            <label className="check">
+              <input type="checkbox" checked={showDot} onChange={(e) => setShowDot(e.target.checked)} />
+              إظهار نقطة النظر
+            </label>
+          </>
+        )}
         <div className="links">
           <button className="link" onClick={onHistory}>السجل والتقدم</button>
           <button className="link" onClick={onSettings}>الإعدادات</button>
-          <button className="link" onClick={onRecalibrate}>إعادة المعايرة</button>
-          <button className="link" onClick={onSetup}>إعداد الكاميرا</button>
+          {!noCamera && <button className="link" onClick={onRecalibrate}>إعادة المعايرة</button>}
+          <button className="link" onClick={onSetup}>{noCamera ? 'تشغيل الكاميرا' : 'إعداد الكاميرا'}</button>
         </div>
         <p className="note">توقف إذا حسيت بصداع أو دوخة أو تعب بعينك. النتائج تقيس أداءك داخل التطبيق فقط.</p>
       </div>

@@ -16,6 +16,8 @@ export interface Settings {
   showGazeDot: boolean;
   /** تذكير 20-20-20 */
   reminder: boolean;
+  /** التمرين بدون كاميرا (بدون معايرة ولا قياس) */
+  skipCamera: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -24,6 +26,7 @@ export const DEFAULT_SETTINGS: Settings = {
   targetSize: 'medium',
   showGazeDot: false,
   reminder: true,
+  skipCamera: false,
 };
 
 export const TARGET_RADIUS: Record<TargetSize, number> = { small: 16, medium: 22, large: 30 };
@@ -57,6 +60,7 @@ export function sanitizeSettings(raw: unknown): Settings {
   if (r.targetSize === 'small' || r.targetSize === 'medium' || r.targetSize === 'large') s.targetSize = r.targetSize;
   if (typeof r.showGazeDot === 'boolean') s.showGazeDot = r.showGazeDot;
   if (typeof r.reminder === 'boolean') s.reminder = r.reminder;
+  if (typeof r.skipCamera === 'boolean') s.skipCamera = r.skipCamera;
   return s;
 }
 

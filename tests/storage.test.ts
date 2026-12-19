@@ -60,6 +60,13 @@ describe('store', () => {
     expect(s2.settings().targetSize).toBe('small');
   });
 
+  it('remembers skipping the camera, and old saved settings default to using it', () => {
+    const b = mem();
+    new Store(b).setSettings({ skipCamera: true });
+    expect(new Store(b).settings().skipCamera).toBe(true);
+    expect(sanitizeSettings({ duration: 60 }).skipCamera).toBe(false);
+  });
+
   it('settings are clamped and validated', () => {
     expect(sanitizeSettings({ duration: 5, speed: 9, targetSize: 'huge', showGazeDot: 'yes' })).toEqual({
       ...DEFAULT_SETTINGS, duration: 30, speed: 1.6,

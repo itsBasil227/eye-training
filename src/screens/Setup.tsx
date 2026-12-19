@@ -8,18 +8,27 @@ type Phase = 'intro' | 'starting' | 'running' | 'error';
 
 const ICON: Record<Check['status'], string> = { ok: '✓', warn: '!', bad: '✕' };
 
-export function Setup({ onDone }: { onDone: () => void }) {
+export function Setup({ onDone, onSkip }: { onDone: () => void; onSkip: () => void }) {
   const { provider } = useGaze();
   const [phase, setPhase] = useState<Phase>(provider.isRunning() ? 'running' : 'intro');
   const [error, setError] = useState('');
   const [checks, setChecks] = useState<Check[]>([]);
   const prevFace = useRef<FaceInfo | null>(null);
+  const skipped = useRef(false);
+
+  function skip() {
+    skipped.current = true;
+    provider.stop();
+    onSkip();
+  }
 
   async function start() {
     setPhase('starting');
     setError('');
     try {
       await provider.start();
+      // تخطى المستخدم والكاميرا لسه تشتغل: نطفيها
+      if (skipped.current) return provider.stop();
       setPhase('running');
     } catch (e) {
       setError(cameraErrorMessage(e));
@@ -103,6 +112,9 @@ export function Setup({ onDone }: { onDone: () => void }) {
             )}
           </>
         )}
+
+        <button className="secondary-wide skip" onClick={skip}>تخطي الكاميرا</button>
+        <p className="note">بدون كاميرا تشتغل كل التمارين، لكن بدون معايرة ولا قياس للنظر.</p>
       </div>
     </div>
   );

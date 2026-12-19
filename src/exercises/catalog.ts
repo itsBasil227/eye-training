@@ -20,6 +20,8 @@ export interface ExerciseDef {
   id: ExerciseId;
   title: string;
   description: string;
+  /** وصف بديل بدون كاميرا (إذا الوصف الأصلي يذكر القياس) */
+  descriptionNoCamera?: string;
   create(choice: ExerciseChoice, w: number, h: number, settings: Settings): ExerciseInstance;
   segmentLabel(key: string): string;
 }
@@ -50,6 +52,7 @@ export const EXERCISES: ExerciseDef[] = [
     id: 'saccades',
     title: 'القفزات',
     description: 'الهدف يظهر فجأة في مكان جديد. انقل نظرك له بأسرع ما تقدر، ونقيس زمن وصول النظر.',
+    descriptionNoCamera: 'الهدف يظهر فجأة في مكان جديد. انقل نظرك له بأسرع ما تقدر.',
     create: (c, w, h, st) => new SaccadeExercise({ duration: c.duration, targetRadius: TARGET_RADIUS[st.targetSize] }, w, h),
     segmentLabel: (k) => k,
   },

@@ -216,3 +216,5 @@ h2 { margin: 0 0 8px; font-size: 22px; }
   padding: 14px 16px; border-radius: 12px; background: #24303c; border: 1px solid #3f6080; line-height: 1.7;
 }
 .reminder button { padding: 6px 22px; }
+
+.skip { margin-top: 10px; }

@@ -85,6 +85,10 @@ export class WebGazerProvider implements GazeProvider {
 
   stop(): void {
     if (!this.wg) return;
+    // end() في WebGazer ما يطفي الكاميرا، فنوقف البث بأنفسنا
+    const video = document.getElementById('webgazerVideoFeed') as HTMLVideoElement | null;
+    (video?.srcObject as MediaStream | null)?.getTracks().forEach((t) => t.stop());
+    document.body.classList.remove('gaze-preview');
     try {
       this.wg.clearGazeListener();
       this.wg.end();
@@ -112,7 +116,7 @@ export class WebGazerProvider implements GazeProvider {
   }
 
   setPreviewVisible(visible: boolean): void {
-    if (!this.wg) return;
+    if (!this.wg || !this.running) return;
     this.wg.showVideoPreview(visible);
     this.wg.showFaceOverlay(visible);
     this.wg.showFaceFeedbackBox(visible);
