@@ -11,6 +11,7 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  actions: read
 
 concurrency:
   group: pages
@@ -39,5 +40,18 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      # إذا كان Pages مضبوط على "Deploy from a branch"، GitHub ينشر الملفات الخام
+      # مع كل push ويغطي على نسختنا المبنية. ننتظره يخلص حتى يكون نشرنا الأخير.
+      - name: Wait for the branch-based Pages deployment, if any
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 60); do
+            status=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$GITHUB_SHA" \
+              --jq '[.workflow_runs[] | select(.name == "pages build and deployment")][0].status // "none"')
+            echo "branch deployment: $status"
+            if [ "$status" = "completed" ] || [ "$status" = "none" ]; then break; fi
+            sleep 5
+          done
       - id: deployment
         uses: actions/deploy-pages@v4
